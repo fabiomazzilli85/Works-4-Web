@@ -1,0 +1,127 @@
+<div class="bg-white rounded-lg shadow-md p-6">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6">I miei progetti</h2>
+
+  <!-- Filters Section -->
+  <div class="space-y-4 mb-6">
+    <!-- Search -->
+    <div>
+      <label for="search" class="block text-sm font-medium text-gray-700 mb-2">
+        Cerca per nome
+      </label>
+      <input
+        type="text"
+        id="search"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Cerca un progetto..."
+        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      />
+    </div>
+
+    <!-- Sort -->
+    <div>
+      <label for="sort" class="block text-sm font-medium text-gray-700 mb-2">
+        Ordina per difficoltà
+      </label>
+      <select
+        id="sort"
+        [(ngModel)]="sortByDifficulty"
+        (ngModelChange)="onSortChange()"
+        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      >
+        <option value="none">Nessun ordinamento</option>
+        <option value="asc">Crescente (facile → difficile)</option>
+        <option value="desc">Decrescente (difficile → facile)</option>
+      </select>
+    </div>
+
+    <!-- Stack Filter -->
+    <div *ngIf="availableStacks.length > 0">
+      <label class="block text-sm font-medium text-gray-700 mb-2">
+        Filtra per stack tecnologici
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <button
+          *ngFor="let stack of availableStacks"
+          (click)="toggleStack(stack)"
+          [class.bg-blue-600]="isStackSelected(stack)"
+          [class.text-white]="isStackSelected(stack)"
+          [class.bg-gray-200]="!isStackSelected(stack)"
+          [class.text-gray-700]="!isStackSelected(stack)"
+          class="px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200 hover:shadow-md"
+        >
+          {{ stack }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Grid -->
+  <div *ngIf="filteredProjects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div
+      *ngFor="let project of filteredProjects"
+      (click)="openModal(project)"
+      class="border border-gray-200 rounded-lg p-5 hover:shadow-lg transition-shadow duration-200 cursor-pointer hover:border-blue-400"
+    >
+      <!-- Project Name -->
+      <h3 class="text-xl font-bold text-gray-800 mb-2">{{ project.name }}</h3>
+
+      <!-- Description -->
+      <p class="text-gray-600 text-sm mb-4">{{ project.description }}</p>
+
+      <!-- Tech Stack -->
+      <div class="mb-4">
+        <p class="text-xs font-semibold text-gray-700 mb-2">Stack Tecnologici:</p>
+        <div class="flex flex-wrap gap-1">
+          <span
+            *ngFor="let tech of project.techStack"
+            class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded"
+          >
+            {{ tech }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Difficulty -->
+      <div class="mb-3">
+        <p class="text-xs font-semibold text-gray-700 mb-1">Difficoltà:</p>
+        <div class="flex items-center space-x-1">
+          <span
+            *ngFor="let star of getDifficultyStars(project.difficulty)"
+            class="text-lg"
+            [class.text-yellow-500]="star === 'filled'"
+            [class.text-gray-300]="star === 'empty'"
+          >
+            ★
+          </span>
+        </div>
+      </div>
+
+      <!-- Team -->
+      <div *ngIf="project.team" class="mb-3">
+        <p class="text-xs font-semibold text-gray-700">Team:</p>
+        <p class="text-sm text-gray-600">{{ project.team }}</p>
+      </div>
+
+      <!-- Created Date -->
+      <div class="text-xs text-gray-500 mt-4 pt-3 border-t border-gray-200">
+        Creato il: {{ project.createdAt | date: 'dd/MM/yyyy' }}
+      </div>
+    </div>
+  </div>
+
+  <!-- No Projects Message -->
+  <div *ngIf="filteredProjects.length === 0" class="text-center py-12">
+    <p class="text-gray-500 text-lg">
+      {{ projects.length === 0 ? 'Nessun progetto ancora. Aggiungi il tuo primo progetto!' : 'Nessun progetto trovato con i filtri selezionati.' }}
+    </p>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<app-project-modal
+  [project]="selectedProject"
+  [isOpen]="isModalOpen"
+  (closeModal)="closeModal()"
+  (deleteProject)="onDeleteProject($event)"
+></app-project-modal>

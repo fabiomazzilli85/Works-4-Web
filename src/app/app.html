@@ -1,0 +1,27 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <!-- Main Content -->
+  <div class="flex-grow container mx-auto px-4 py-8 max-w-7xl">
+    <!-- Project Form -->
+    <app-project-form (projectSubmitted)="onProjectSubmitted($event)"></app-project-form>
+
+    <!-- Project List -->
+    <app-project-list [projects]="projects" (projectDeleted)="onProjectDeleted($event)"></app-project-list>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-6 mt-8">
+    <div class="container mx-auto px-4 text-center">
+      <p class="text-sm">
+        Tutti i diritti riservati – Web Developer
+        <a
+          href="http://www.fabiomazzilli.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold hover:text-blue-400 transition-colors duration-200"
+        >
+          Fabio Mazzilli
+        </a>
+      </p>
+    </div>
+  </footer>
+</div>
